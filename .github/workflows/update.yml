@@ -1,0 +1,41 @@
+name: Ergebnisse aktualisieren
+
+on:
+  schedule:
+    # 15, 17, 19, 21, 23, 1 und 3 Uhr deutscher Zeit (GitHub rechnet in UTC, im Winter 1 Stunde früher)
+    - cron: "7 14,16,18,20,22,0,2 * * *"
+  workflow_dispatch: # erlaubt einen Lauf von Hand über "Run workflow"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency: update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ergebnisse holen
+        id: upd
+        env:
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+        run: python3 tools/update.py
+
+      - name: Änderungen speichern
+        if: steps.upd.outputs.changed == 'true'
+        run: |
+          git config user.name "darts-wm-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git commit -m "Ergebnisse $(TZ=Europe/Berlin date '+%d.%m. %H:%M')"
+          git push
+
+      - name: Nach dem Finale abschalten
+        if: steps.upd.outputs.finished == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow disable update.yml --repo "${{ github.repository }}"
