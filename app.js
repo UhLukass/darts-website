@@ -1,6 +1,6 @@
 {
-const FLAG=window.FLAG;
-document.head.insertAdjacentHTML('beforeend','<style>'+Object.keys(FLAG).map(k=>`.f-${k}{background-image:url(${FLAG[k]})}`).join('')+'</style>');
+const FLAG={};for(const k in window.FLAGSVG)FLAG[k]='data:image/svg+xml,'+encodeURIComponent(window.FLAGSVG[k]);
+document.head.insertAdjacentHTML('beforeend','<style>'+Object.keys(FLAG).map(k=>`.f-${k}{background-image:url("${FLAG[k]}")}`).join('')+'</style>');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const key=(r,i)=>r+'-'+i;
