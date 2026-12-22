@@ -15,7 +15,7 @@ from apply import NAMES  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 SCORE = re.compile(r"^(\d{1,2})\s*[–\-:]\s*(\d{1,2})$")
 CODES = {"W", "RU", "SF", "QF", "WD", "DNP", "—", "–", "-", "", "X"}
-TESTV = 1  # erhöhen, um den Probelauf mit den Seiten von 2026 noch einmal auszulösen
+TESTV = 2  # erhöhen, um den Probelauf mit den Seiten von 2026 noch einmal auszulösen
 
 
 def page(title):
@@ -78,11 +78,20 @@ def pro_tour(year):
 
 # ---------- Einzelne Turniere (Majors, World Series) ----------
 def champion(tbls):
+    """Sieger aus der Infobox: entweder "Champion(s) | Name" in einer Zeile oder Name in der Zeile darunter."""
     for t in tbls:
-        for row in t["rows"]:
-            if len(row) >= 2 and row[0].lower().startswith("champion"):
-                return clean(row[1])
+        rows = t["rows"]
+        for i, row in enumerate(rows):
+            if row and row[0].lower().startswith("champion"):
+                if len(row) >= 2 and clean(row[1]):
+                    return clean(row[1])
+                if i + 1 < len(rows) and rows[i + 1] and clean(rows[i + 1][0]):
+                    return clean(rows[i + 1][0])
     return None
+
+
+def debug_rows(html, word):
+    return [r for t in tables(html) for r in t["rows"] if word in " ".join(r).lower()][:3]
 
 
 def lead_text(html):
@@ -186,12 +195,19 @@ def probelauf():
                        ("mast", "2026 World Masters (darts)"), ("bah", "2026 Bahrain Darts Masters")):
         try:
             t[key] = tournament(title, known)
+            if not t[key]:
+                h = page(title)
+                t[key] = {"dbg": debug_rows(h, "champion") if h else "Seite fehlt"}
         except Exception as e:
             t[key] = f"Fehler: {e}"
     try:
         pl, fin = premier_league(2026)
         t["pl"] = {"tab": (pl or {}).get("tab", [])[:3], "plaetze": len((pl or {}).get("tab", [])),
-                   "abende": len((pl or {}).get("n", {})), "n1": (pl or {}).get("n", {}).get("1"), "final": fin}
+                   "abende": sorted((pl or {}).get("n", {}), key=int), "n1": (pl or {}).get("n", {}).get("1"), "final": fin}
+        h = page("2026 Premier League Darts")
+        grid = [t["rows"][:2] for t in tables(h) if any(c.strip() == "W" for r in t["rows"] for c in r)]
+        t["pl"]["grid"] = [[c[:12] for c in r] for g in grid[:2] for r in g]
+        t["pl"]["dbg"] = debug_rows(h, "champion")
     except Exception as e:
         t["pl"] = f"Fehler: {e}"
     return t
