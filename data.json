@@ -648,5 +648,64 @@
         0
       ]
     ]
+  },
+  "saison": {
+    "test": {
+      "v": 1,
+      "protour": [
+        34,
+        15,
+        {
+          "s": "James Wade",
+          "z": "Nathan Aspinall",
+          "e": "8:6"
+        },
+        {
+          "t": "Poland Darts Open",
+          "s": "Luke Littler",
+          "z": "Gian van Veen",
+          "e": "8:4"
+        },
+        {
+          "t": "Dutch Darts Championship",
+          "s": "Niels Zonneveld",
+          "z": "Danny Noppert",
+          "e": "8:5"
+        }
+      ],
+      "uko": null,
+      "wmp": null,
+      "gs": null,
+      "mast": null,
+      "bah": null,
+      "pl": {
+        "tab": [
+          [
+            "Luke Littler",
+            43,
+            6
+          ],
+          [
+            "Jonny Clayton",
+            34,
+            4
+          ],
+          [
+            "Luke Humphries",
+            27,
+            1
+          ]
+        ],
+        "plaetze": 8,
+        "abende": 14,
+        "n1": [
+          "Michael van Gerwen",
+          "Gian van Veen"
+        ],
+        "final": {}
+      }
+    },
+    "ev": {},
+    "stand": "23.12.2026, 00:04 Uhr"
   }
 }
