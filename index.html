@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Darts-WM 2026/27 Begleiter</title>
-<meta name="claude:search" content="Begleit-App zur PDC Darts-Weltmeisterschaft 2026/27 im Alexandra Palace mit fünf Ansichten: Start mit nächster Session und Turnierverlauf, Spielplan nach Tagen, Turnierbaum als zoombare Dartscheibe mit allen 128 Spielern, Spielerprofile mit Länderflaggen und TV-Übersicht für Deutschland. Dunkles Design in den Farben einer Dartscheibe.">
+<meta name="claude:search" content="Begleit-App zur PDC Darts-Weltmeisterschaft 2026/27 im Alexandra Palace mit sechs Ansichten: Start mit nächster Session und Turnierverlauf, Spielplan nach Tagen, Turnierbaum als zoombare Dartscheibe mit allen 128 Spielern, Spielerprofile mit Länderflaggen und TV-Übersicht für Deutschland, dazu ein Kalender der PDC-Saison 2027 mit Siegern und Premier-League-Tabelle. Dunkles Design in den Farben einer Dartscheibe.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -38,6 +38,7 @@ a{color:inherit}
 .tabs{display:flex;gap:2px;margin:0 auto;padding:4px;border:1px solid var(--line);border-radius:99px}
 .tabs a{padding:8px 18px;border-radius:99px;text-decoration:none;color:var(--mute);font-size:15px;white-space:nowrap;transition:color .2s,background .2s}
 .tabs a:hover{color:var(--ink)}
+@media(max-width:1240px){.tabs a{padding:8px 12px;font-size:14px}.brand span{display:none}}
 .tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
 .live{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);text-decoration:none;white-space:nowrap}
 main{padding-top:calc(var(--bar) + env(safe-area-inset-top))}
@@ -48,15 +49,15 @@ main{padding-top:calc(var(--bar) + env(safe-area-inset-top))}
 @media(max-width:899px){
 .tabs{display:none}.live{margin-left:auto}.brand span{display:none}
 .view{height:auto;min-height:calc(100svh - var(--bar));overflow:visible;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-.tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;inset:auto 0 0 0;z-index:40;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabbar a{display:grid;justify-items:center;gap:3px;padding:9px 0 8px;font-size:13px;color:var(--mute);text-decoration:none}
+.tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;inset:auto 0 0 0;z-index:40;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar a{display:grid;justify-items:center;gap:3px;padding:9px 0 8px;font-size:12px;color:var(--mute);text-decoration:none}
 .tabbar a[aria-current=page]{color:var(--ink)}
 .tabbar svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6}
 }
 </style>
 <header class="bar">
   <a class="brand" href="#start" aria-label="Start"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#1fae66"/><circle cx="14" cy="14" r="11" fill="#131410"/><circle cx="14" cy="14" r="7.6" fill="#e1322b"/><circle cx="14" cy="14" r="6.4" fill="#f1e9d4"/><circle cx="14" cy="14" r="2.4" fill="#1fae66"/><circle cx="14" cy="14" r="1.1" fill="#e1322b"/></svg><span>Ally Pally Begleiter</span></a>
-  <nav class="tabs" aria-label="Ansichten"><a href="#start" data-v="start">Start</a><a href="#plan" data-v="plan">Spielplan</a><a href="#baum" data-v="baum">Turnierbaum</a><a href="#spieler" data-v="spieler">Spieler</a><a href="#tv" data-v="tv">TV</a></nav>
+  <nav class="tabs" aria-label="Ansichten"><a href="#start" data-v="start">Start</a><a href="#plan" data-v="plan">Spielplan</a><a href="#baum" data-v="baum">Turnierbaum</a><a href="#spieler" data-v="spieler">Spieler</a><a href="#tv" data-v="tv">TV</a><a href="#saison" data-v="saison">Saison 2027</a></nav>
   <a class="live" href="#start" id="live"></a>
 </header>
 
@@ -315,6 +316,79 @@ main{padding-top:calc(var(--bar) + env(safe-area-inset-top))}
 </section>
 
 <style>
+#v-saison{grid-template-columns:400px minmax(0,1fr)}
+.sls{border-right:1px solid var(--line);display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0}
+.sls .shd p{max-width:34ch}
+.kat{display:flex;gap:6px;overflow-x:auto;padding:0 24px 12px;scrollbar-width:none}
+.kat button{flex:none;min-height:38px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:none;font-size:14px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.kat button[aria-pressed=true]{border-color:var(--ink);background:var(--bg3)}
+.kat em{font-style:normal;color:var(--mute)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--dim)}
+.dot.k-major{background:var(--red)}.dot.k-pl{background:var(--green)}.dot.k-ws{background:var(--ink)}.dot.k-et{background:transparent;box-shadow:inset 0 0 0 2px var(--soft)}.dot.k-pc{background:transparent;box-shadow:inset 0 0 0 2px var(--dim)}
+.se.on .dot.k-ws{background:var(--bg)}.se.on .dot.k-et{box-shadow:inset 0 0 0 2px var(--bg)}
+.slist{position:relative;overflow-y:auto;padding:0 12px 28px}
+.slist h3{position:sticky;top:0;z-index:1;background:var(--bg);font:600 13px "Inter Tight",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:16px 12px 8px;margin:0}
+.se{display:grid;grid-template-columns:5.4em minmax(0,1fr) auto;align-items:center;gap:4px 12px;width:100%;padding:9px 12px;border:0;border-radius:10px;background:none;text-align:left;color:var(--soft)}
+.se:hover{background:var(--bg2)}
+.se.on{background:var(--ink);color:var(--bg)}
+.se .dt{grid-row:1/3;font-size:19px;line-height:1;letter-spacing:.01em;white-space:nowrap}
+.se .nm{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:var(--ink)}
+.se.on .nm{color:var(--bg)}
+.se .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.se .ort{grid-column:2;font-size:13px;color:var(--mute);margin-top:-2px}
+.se.on .ort{color:#3d3a31}
+.se .st{grid-row:1/3;grid-column:3;font-size:13px;color:var(--mute);text-align:right;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.se.on .st{color:var(--bg)}
+.se .st .fl{margin:0}
+.se.past .dt{color:var(--dim)}
+.se.on.past .dt{color:#5a5648}
+.sdt{overflow-y:auto;padding:36px clamp(20px,4vw,72px) 56px}
+.sdh{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:28px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.sdh .big{display:block;font-size:clamp(96px,11vw,168px);line-height:.8;color:var(--red);white-space:nowrap}
+.sdh .mon{display:block;margin-top:12px;color:var(--mute);font-size:14px}
+.sdh .kick{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:var(--mute);font-size:14px}
+.sdh h2{font-size:clamp(40px,4.8vw,72px)}
+.sdh .alt{margin:12px 0 0;color:var(--soft)}
+.sfa{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px 36px;margin:28px 0 0;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.sfa div{display:grid;gap:4px;align-content:start}
+.sfa dt{font-size:13px;color:var(--mute)}
+.sfa dd{margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 0}
+.swin{padding:30px 0;border-bottom:1px solid var(--line)}
+.swin .lb{font-size:13px;color:var(--mute)}
+.swin .who{display:flex;align-items:center;font:300 clamp(34px,3.6vw,54px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin-top:8px}
+.swin .who .fl{width:30px;height:22px;margin-right:14px}
+.swin .fin{margin-top:12px;color:var(--soft);display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.swin .fin .num{font-size:28px;color:var(--ink)}
+.swin .wait{font:300 clamp(30px,3vw,44px)/1.1 Fraunces,Georgia,serif;margin-top:8px}
+.swin .now{display:flex;align-items:center;gap:10px;font-size:17px;margin-top:10px;color:var(--gold)}
+.splt{margin-top:32px}
+.splt h3{font-size:30px;margin-bottom:14px}
+.splt table{width:100%;border-collapse:collapse;font-size:15px}
+.splt th{font-weight:500;width:1%;white-space:nowrap;color:var(--mute);font-size:13px;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.splt td{padding:9px 8px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.splt td.n,.splt th.n{text-align:right}.splt td:nth-child(2),.splt th:nth-child(2){width:auto}
+.splt tr.cut td{border-bottom:1px solid var(--soft)}
+.splt .num{font-size:20px}
+.snights{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px 24px;margin-top:8px}
+.snights button{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:2px 8px;align-items:center;padding:8px 6px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:14px;color:var(--soft)}
+.snights button:hover{color:var(--ink)}
+.snights .num{font-size:20px;color:var(--mute);grid-row:1/3}
+.snights small{color:var(--mute)}
+.snote{margin:28px 0 0;color:var(--mute);font-size:13px;max-width:70ch}
+.slink{display:inline-block;margin-top:22px;font-weight:600;text-underline-offset:4px}
+@media(max-width:1100px){.sdh{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media(max-width:899px){#v-saison{grid-template-columns:minmax(0,1fr)}.sls{border-right:0;display:block}.sls .shd{padding:20px 16px 12px}.kat{padding:0 16px 10px}.slist{max-height:52vh;padding:0 8px 12px;border-bottom:1px solid var(--line)}.sdt{padding:24px 16px 32px;overflow:visible}.sdh .big{font-size:88px}}
+</style>
+<section class="view" id="v-saison" aria-label="Saison 2027">
+  <div class="sls">
+    <div class="shd"><h2>Saison <span class="num">2027</span></h2><p id="sSub">Alle Turniere der PDC nach der WM, von Bahrain im Januar bis Minehead im November.</p></div>
+    <div class="kat" id="kat" aria-label="Nach Turnierart filtern"></div>
+    <div class="slist" id="slist" role="listbox" aria-label="Turniere"></div>
+  </div>
+  <article class="sdt" id="sdt" aria-live="polite"></article>
+</section>
+
+<style>
 #v-tv{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto}
 .tvc{border-right:1px solid var(--line);padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;gap:18px;overflow:auto}
 .tvc:last-of-type{border-right:0}
@@ -343,10 +417,12 @@ main{padding-top:calc(var(--bar) + env(safe-area-inset-top))}
   <a href="#baum" data-v="baum"><svg viewBox="0 0 24 24"><path d="M3 5h5v5H3M3 14h5v5H3M8 7.5h4v9H8M12 12h5M17 9h4v6h-4z"/></svg>Baum</a>
   <a href="#spieler" data-v="spieler"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Spieler</a>
   <a href="#tv" data-v="tv"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg>TV</a>
+  <a href="#saison" data-v="saison"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/></svg>Saison</a>
 </nav>
 
 <script src="flags.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script src="season.js"></script>
 </body>
 </html>
