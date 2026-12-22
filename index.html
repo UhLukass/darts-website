@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Darts-WM 2026/27 Begleiter</title>
+<meta name="claude:search" content="Begleit-App zur PDC Darts-Weltmeisterschaft 2026/27 im Alexandra Palace mit fünf Ansichten: Start mit nächster Session und Turnierverlauf, Spielplan nach Tagen, Turnierbaum als zoombare Dartscheibe mit allen 128 Spielern, Spielerprofile mit Länderflaggen und TV-Übersicht für Deutschland. Dunkles Design in den Farben einer Dartscheibe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a night at the Ally Pally, quiet and exact like a tribute site
+   IDEA the dartboard: the whole draw is drawn as a board, 128 players on the wire, the champion in the bull
+   PICTURE start: point-cloud board; Turnierbaum: radial bracket that zooms like a map
+   COLOUR board black, sisal ivory, board red and green, gold only for "next" and the chosen path
+   TYPE Fraunces display + Inter Tight text, Big Shoulders numerals
+   LAYOUT an app of five full-screen views under a slim top bar; phone: views scroll, bottom tab bar */
+:root{color-scheme:dark;--bg:#0b0c0a;--bg2:#131410;--bg3:#1c1d18;--line:#2a2a23;--ink:#f1e9d4;--soft:#d6cdb6;--mute:#a39c88;--dim:#736d5c;--red:#e1322b;--green:#1fae66;--gold:#f4cd4b;--bar:64px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:300;letter-spacing:-.025em;line-height:1.02;margin:0;text-wrap:balance}
+.num{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.fl{display:inline-block;width:20px;height:15px;border-radius:2px;background:#333 center/cover no-repeat;vertical-align:-2px;margin-right:8px;box-shadow:0 0 0 1px #ffffff26;flex:none}
+.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);animation:pu 1.6s ease-in-out infinite;flex:none}
+@keyframes pu{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:fixed;inset:0 0 auto 0;z-index:40;height:calc(var(--bar) + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(24px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left));display:flex;align-items:center;gap:20px;background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;white-space:nowrap}
+.brand svg{width:28px;height:28px}
+.tabs{display:flex;gap:2px;margin:0 auto;padding:4px;border:1px solid var(--line);border-radius:99px}
+.tabs a{padding:8px 18px;border-radius:99px;text-decoration:none;color:var(--mute);font-size:15px;white-space:nowrap;transition:color .2s,background .2s}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.live{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);text-decoration:none;white-space:nowrap}
+main{padding-top:calc(var(--bar) + env(safe-area-inset-top))}
+.view{display:none;height:calc(100svh - var(--bar) - env(safe-area-inset-top));overflow:hidden}
+.view.on{display:grid;animation:wipe .6s cubic-bezier(.2,.7,.1,1)}
+@keyframes wipe{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.tabbar{display:none}
+@media(max-width:899px){
+.tabs{display:none}.live{margin-left:auto}.brand span{display:none}
+.view{height:auto;min-height:calc(100svh - var(--bar));overflow:visible;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;inset:auto 0 0 0;z-index:40;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar a{display:grid;justify-items:center;gap:3px;padding:9px 0 8px;font-size:13px;color:var(--mute);text-decoration:none}
+.tabbar a[aria-current=page]{color:var(--ink)}
+.tabbar svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6}
+}
+</style>
+<header class="bar">
+  <a class="brand" href="#start" aria-label="Start"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#1fae66"/><circle cx="14" cy="14" r="11" fill="#131410"/><circle cx="14" cy="14" r="7.6" fill="#e1322b"/><circle cx="14" cy="14" r="6.4" fill="#f1e9d4"/><circle cx="14" cy="14" r="2.4" fill="#1fae66"/><circle cx="14" cy="14" r="1.1" fill="#e1322b"/></svg><span>Ally Pally Begleiter</span></a>
+  <nav class="tabs" aria-label="Ansichten"><a href="#start" data-v="start">Start</a><a href="#plan" data-v="plan">Spielplan</a><a href="#baum" data-v="baum">Turnierbaum</a><a href="#spieler" data-v="spieler">Spieler</a><a href="#tv" data-v="tv">TV</a></nav>
+  <a class="live" href="#start" id="live"></a>
+</header>
+
+<main>
+<style>
+#v-start{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:minmax(0,1fr) auto}
+.s-copy{padding:clamp(20px,3vw,48px) 0 24px max(24px,5vw);display:flex;flex-direction:column;justify-content:flex-end;gap:22px;overflow:auto}
+.s-copy h1{font-size:clamp(60px,8vw,128px);letter-spacing:-.04em}
+.s-copy h1 .num{display:block;font-size:.88em;line-height:.95;letter-spacing:0}
+.s-meta{color:var(--mute);margin:0;font-size:15px}
+.next{border:1px solid var(--line);border-radius:18px;padding:16px 18px 10px;background:var(--bg2);max-width:560px}
+.nh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:6px}
+.nh b{font-family:Fraunces,serif;font-weight:500;font-size:22px}
+.nh span{color:var(--gold);font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.s-fig{position:relative;min-height:320px}
+.s-fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.tl{grid-column:1/-1;border-top:1px solid var(--line);padding:12px max(24px,5vw) 16px;display:grid;grid-template-columns:repeat(24,minmax(40px,1fr));gap:3px;overflow-x:auto;scrollbar-width:none}
+.td{position:relative;display:grid;justify-items:center;gap:3px;padding:24px 0 8px;border:0;border-radius:8px;background:none;color:var(--mute);font-size:13px;line-height:1}
+.td b{font-size:24px;color:var(--soft)}
+.td:hover{background:var(--bg3)}
+.td.now b{color:var(--gold)}
+.td.off{opacity:.35;cursor:default}
+.td.off:hover{background:none}
+.dots{display:flex;gap:4px;height:8px}
+.dot{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--dim)}
+.dot.done{background:var(--soft);border-color:var(--soft)}
+.dot.live,.dot.nx{border-color:var(--gold);background:var(--gold)}
+.dot.nx{animation:pu 1.6s ease-in-out infinite}
+.rb{position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px}
+.rl{position:absolute;left:4px;top:4px;font-size:13px;color:var(--mute);white-space:nowrap;font-weight:600}
+@media(max-width:899px){#v-start{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}.s-fig{height:min(92vw,420px);order:-1}.s-copy{padding:0 16px 24px;overflow:visible}.tl{padding-inline:16px;grid-template-columns:repeat(24,46px)}}
+</style>
+<section class="view" id="v-start" aria-label="Start">
+  <div class="s-copy">
+    <p class="s-meta">Alexandra Palace, London · 11. Dezember 2026 bis 3. Januar 2027</p>
+    <h1>Darts-WM <span class="num">2026/27</span></h1>
+    <p class="s-meta" style="max-width:40ch;color:var(--soft);font-size:17px">Spielplan, Ergebnisse und Turnierbaum der PDC-Weltmeisterschaft. Alle Zeiten in deutscher Zeit.</p>
+    <div class="next"><div class="nh"><b id="nWhen"></b><span id="nState"></span></div><div id="nList"></div></div>
+  </div>
+  <div class="s-fig" id="sfig"><canvas id="board" role="img" aria-label="Dartscheibe aus Punkten mit drei Pfeilen in der Triple 20"></canvas></div>
+  <div class="tl" id="tl" aria-label="Turnierverlauf nach Tagen"></div>
+</section>
+
+<style>
+#v-plan{grid-template-columns:300px minmax(0,1fr)}
+.side{border-right:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.shd{padding:28px 24px 14px}
+.shd h2{font-size:44px}
+.shd p{margin:8px 0 0;color:var(--mute);font-size:14px}
+.tgls{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tg{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg2);font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.tg i{font-style:normal;font-size:13px;font-weight:700;color:var(--dim)}
+.tg[aria-pressed=true]{border-color:var(--ink)}
+.tg[aria-pressed=true] i{color:var(--gold)}
+.dlist{overflow-y:auto;padding:0 12px 24px;display:grid;align-content:start;gap:2px}
+.dl{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:8px 12px;border:0;border-radius:12px;background:none;text-align:left;color:var(--mute);font-size:14px}
+.dl b{font-size:30px;color:var(--soft);line-height:1;text-align:right}
+.dl small{font-size:13px;white-space:nowrap}
+.dl:hover{background:var(--bg3)}
+.dl.on{background:var(--ink);color:var(--bg)}
+.dl.on b{color:var(--bg)}
+.dl:disabled{opacity:.3;cursor:default;background:none}
+.dl.td2 b{color:var(--gold)}
+.pmain{overflow-y:auto;padding:28px clamp(20px,4vw,64px) 56px}
+.dhead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.dhead h3{font-size:clamp(34px,4vw,56px);margin-right:auto}
+.dhead span{color:var(--mute);font-size:15px;flex-basis:100%}
+.ses{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:22px 0;border-bottom:1px solid var(--line)}
+.st b{display:block;font-size:60px;line-height:.9}
+.st span{color:var(--mute);font-size:14px}
+.mr{display:grid;grid-template-columns:1.6em minmax(0,1fr) 4.4em minmax(0,1fr) auto;align-items:center;gap:6px 14px;padding:6px 0}
+.mr+.mr{border-top:1px solid #2a2a2399}
+.ord{color:var(--dim);font-size:14px}
+.pa{text-align:right}
+.pn{border:0;background:none;padding:7px 0;font-size:17px;line-height:1.2;text-align:inherit;color:var(--soft)}
+.pn:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--dim)}
+.pn.w{color:var(--ink);font-weight:600}
+.pn.l{color:var(--dim)}
+.sd{font-style:normal;color:var(--mute);font-size:13px;margin-right:6px}
+.ph{color:var(--dim);font-style:italic;font-size:15px}
+.sc{display:block;text-align:center;font-size:27px;line-height:1;padding:7px 0 6px;border-radius:8px;background:var(--bg3);white-space:nowrap}
+.sc em{font-style:normal;color:var(--dim);margin:0 3px}
+.sc.vs{font:500 14px "Inter Tight",sans-serif;padding:9px 0;color:var(--mute);background:none;border:1px solid var(--line)}
+.tv{display:flex;flex-wrap:wrap;gap:6px}
+.tv a{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);font-size:13px;text-decoration:none;color:var(--soft);white-space:nowrap}
+.tv a:hover{border-color:var(--mute)}
+.tv i{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.tv i.pay{background:var(--gold)}
+.tba{margin:4px 0 10px;color:var(--soft)}
+.tba b{display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
+.empty{color:var(--mute);margin:8px 0}
+.next .mr{grid-template-columns:minmax(0,1fr) 3.6em minmax(0,1fr);gap:2px 12px;padding:1px 0}
+.next .ord,.next .mr .tv{display:none}
+.next .pn{font-size:16px;padding:6px 0}
+.next .sc{font-size:22px;padding:5px 0}
+.next>.tv,.next .tv.foot{margin:10px 0 6px}
+@media(max-width:899px){#v-plan{grid-template-columns:minmax(0,1fr)}.side{border-right:0;display:block}.shd{padding:20px 16px 12px}.dlist{display:flex;overflow-x:auto;padding:0 16px 12px;gap:6px;scroll-snap-type:x mandatory}.dl{flex:none;width:auto;grid-template-columns:auto;justify-items:center;gap:2px;padding:8px 10px;border:1px solid var(--line);scroll-snap-align:start}.dl b{text-align:center}.dl span{display:none}.pmain{padding:12px 16px 32px;overflow:visible}.ses{grid-template-columns:minmax(0,1fr);gap:4px}.st{display:flex;align-items:baseline;gap:10px}.st b{font-size:44px}.mr{grid-template-columns:minmax(0,1fr) 3.8em minmax(0,1fr)}.mr .ord{display:none}.mr .tv{grid-column:1/-1;justify-content:center}.pn{font-size:16px}}
+</style>
+<section class="view" id="v-plan" aria-label="Spielplan">
+  <div class="side">
+    <div class="shd"><h2>Spielplan</h2><p id="stand">Datenstand: 11.12.2026</p>
+      <div class="tgls"><button class="tg" id="tDe" aria-pressed="false">Nur Deutsche <i>AUS</i></button><button class="tg" id="tRes" aria-pressed="true">Ergebnisse <i>AN</i></button></div></div>
+    <div class="dlist" id="dlist" role="tablist" aria-label="Spieltage"></div>
+  </div>
+  <div class="pmain" id="day"></div>
+</section>
+
+<style>
+#v-baum{grid-template-columns:minmax(0,1fr) 340px}
+.stage{position:relative;overflow:hidden;min-height:0;background:radial-gradient(circle at 50% 50%,#14150f 0,#0b0c0a 70%)}
+#bsvg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#bsvg.drag{cursor:grabbing}
+.ctl{position:absolute;z-index:2;left:24px;top:24px;display:grid;gap:12px;max-width:290px;pointer-events:none}
+.ctl>*{pointer-events:auto}
+.ctl h2{font-size:44px}
+.segs{display:flex;flex-wrap:wrap;gap:6px}
+.sg{min-height:40px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 85%,transparent);font-size:14px}
+.sg:hover{border-color:var(--mute)}
+.sg[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.zm{position:absolute;z-index:2;left:24px;bottom:24px;display:flex;gap:8px}
+.bs{position:relative;max-width:290px}
+.bs svg{position:absolute;left:13px;top:13px;width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:2}
+#bq{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--ink);font:inherit;font-size:16px;padding:0 12px 0 40px}
+#bq:focus{outline:none;border-color:var(--gold)}
+#bsug{position:absolute;left:0;right:0;top:50px;margin:0;padding:6px;list-style:none;background:var(--bg2);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px #000a;z-index:5}
+#bsug li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:15px}
+#bsug li small{color:var(--mute);font-size:13px;white-space:nowrap}
+#bsug li[aria-selected=true],#bsug li:hover{background:var(--bg3)}
+.zm button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 85%,transparent);font-size:20px;line-height:1}
+.bside{border-left:1px solid var(--line);overflow-y:auto;padding:28px 24px}
+.bside h3{font-size:34px;margin-bottom:6px}
+.ist{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.ist b{display:block;font-size:52px;line-height:1}
+.ist span{color:var(--mute);font-size:14px}
+.bside p{color:var(--soft);margin:0 0 12px}
+.bside .hint{color:var(--mute);font-size:14px}
+.bside .mr{grid-template-columns:minmax(0,1fr) 3.4em minmax(0,1fr);gap:4px 10px}
+.bside .mr .ord{display:none}
+.bside .mr .tv{grid-column:1/-1;margin-top:6px}
+.bside .pn{font-size:15px}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--ink);background:none;font-weight:600;margin-top:14px}
+.go:hover{background:var(--ink);color:var(--bg)}
+#bsvg .sec{fill:#11120e}
+#bsvg .sec.alt{fill:#171812}
+#bsvg .dbl.r{fill:#8f201b}
+#bsvg .dbl.g{fill:#146b41}
+#bsvg .ring{fill:none;stroke:#24241d;stroke-dasharray:2 6}
+#bsvg .bp{fill:none;stroke:#34342b;stroke-width:1.3}
+#bsvg .bp.w{stroke:#a39c88;stroke-width:1.6}
+#bsvg .bp.x{stroke:#25251f}
+#bsvg .bp.hl{stroke:var(--gold);stroke-width:2.8}
+#bsvg .nd{fill:#0b0c0a;stroke:#4a4a3f;stroke-width:1.2;cursor:pointer}
+#bsvg .nd.d{fill:#a39c88;stroke:none}
+#bsvg .nd.hl{fill:var(--gold);stroke:none}
+#bsvg .nd.fh{fill:transparent;stroke:none}
+#bsvg .mk{fill:none;stroke:var(--gold);stroke-width:2.5;animation:pu 1.4s ease-in-out infinite;pointer-events:none}
+#bsvg .nm{font:500 15px "Inter Tight",sans-serif;fill:#cfc6af;cursor:pointer;dominant-baseline:central}
+#bsvg .nm.sd{font-weight:700;fill:var(--ink)}
+#bsvg .nm.out{fill:#5c574a}
+#bsvg .nm.hl{fill:var(--gold)}
+#bsvg .secl{font:700 26px "Big Shoulders Display",sans-serif;fill:#8a8472;text-anchor:middle;dominant-baseline:central}
+#bsvg .fin{font:300 22px Fraunces,serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+#bsvg .fin2{font:500 13px "Inter Tight",sans-serif;fill:#f1e9d4cc;text-anchor:middle;dominant-baseline:central}
+.rounds{position:absolute;inset:0;overflow:auto;padding:130px 24px 32px;display:none}
+.stage.list .rounds{display:block}
+.stage.list #bsvg,.stage.list .zm{display:none}
+.rtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.rsec{margin-bottom:26px}
+.rsec h4{margin:0 0 10px;color:var(--mute);font-size:15px;font-weight:600}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.mc{border:1px solid var(--line);border-radius:12px;background:var(--bg2);overflow:hidden}
+.mc .ml{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:0 12px;min-height:40px}
+.mc .ml+.ml{border-top:1px solid var(--line)}
+.mc .ml .pn{font-size:15px;padding:6px 0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc .ml b{font-family:"Big Shoulders Display",sans-serif;font-size:20px}
+.mc .ml b.w{color:var(--green)}
+.mc small{display:block;padding:7px 12px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+@media(max-width:899px){#v-baum{grid-template-columns:minmax(0,1fr)}.stage{height:auto;min-height:0;display:flex;flex-direction:column}.ctl{position:static;padding:20px 16px 8px;max-width:none}#bsvg{position:relative;height:min(100vw,560px)}.zm{position:static;padding:10px 16px 0;justify-content:flex-end}.rounds{position:static;padding:8px 16px 24px}.stage.list #bsvg{display:none}.bside{border-left:0;border-top:1px solid var(--line);padding:24px 16px}}
+</style>
+<section class="view" id="v-baum" aria-label="Turnierbaum">
+  <div class="stage" id="stage">
+    <div class="ctl">
+      <h2>Turnierbaum</h2>
+      <div class="segs"><button class="sg" id="mBoard" aria-pressed="true">Scheibe</button><button class="sg" id="mList" aria-pressed="false">Runden</button></div>
+      <div class="bs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="bq" type="search" autocomplete="off" spellcheck="false" placeholder="Spieler in der Scheibe suchen" aria-label="Spieler in der Scheibe suchen" aria-controls="bsug"><ul id="bsug" role="listbox" hidden></ul></div>
+      <div class="segs" id="qbtn"><button class="sg" data-q="0">Gesamt</button><button class="sg" data-q="1">Viertel 1</button><button class="sg" data-q="2">Viertel 2</button><button class="sg" data-q="3">Viertel 3</button><button class="sg" data-q="4">Viertel 4</button></div>
+    </div>
+    <svg id="bsvg" viewBox="-590 -590 1180 1180" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Turnierbaum als Dartscheibe: außen alle 128 Spieler, jeder Ring nach innen eine Runde, in der Mitte das Finale"></svg>
+    <div class="zm"><button id="zIn" aria-label="Hineinzoomen">+</button><button id="zOut" aria-label="Herauszoomen">−</button><button id="rL" aria-label="Nach links drehen">↺</button><button id="rR" aria-label="Nach rechts drehen">↻</button></div>
+    <div class="rounds" id="rounds"></div>
+  </div>
+  <aside class="bside" id="binfo" aria-live="polite"></aside>
+</section>
+
+<style>
+#v-spieler{grid-template-columns:360px minmax(0,1fr)}
+.sps{border-right:1px solid var(--line);display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0}
+.sps .shd{padding-bottom:12px}
+.srch{position:relative;margin-top:16px}
+.srch svg{position:absolute;left:15px;top:15px;width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:2}
+#q{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-size:16px;padding:0 14px 0 44px}
+#q:focus{outline:none;border-color:var(--gold)}
+.cc{display:flex;gap:6px;overflow-x:auto;padding:0 24px 12px;scrollbar-width:none}
+.cc button{flex:none;min-height:38px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:none;font-size:14px;display:flex;align-items:center;white-space:nowrap}
+.cc button .fl{margin-right:6px}
+.cc button[aria-pressed=true]{border-color:var(--ink);background:var(--bg3)}
+.plist{overflow-y:auto;padding:0 12px 24px}
+.pl{display:grid;grid-template-columns:2em minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;padding:9px 12px;border:0;border-radius:10px;background:none;text-align:left;font-size:15px;color:var(--soft)}
+.pl:hover{background:var(--bg3)}
+.pl.on{background:var(--ink);color:var(--bg)}
+.pl .sd{text-align:right;margin:0}
+.pl.on .sd{color:var(--bg)}
+.st8{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.st8.out{background:var(--red)}
+.st8.ch{background:var(--gold)}
+.pl.out{color:var(--dim)}
+.spm{overflow-y:auto;padding:36px clamp(20px,4vw,72px) 56px}
+.pft{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:28px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.pft .big{font-size:clamp(120px,14vw,200px);line-height:.78;color:var(--red)}
+.pft h2{font-size:clamp(44px,5.4vw,80px)}
+.pft p{margin:0 0 12px;color:var(--mute)}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:var(--bg3);font-size:14px;font-weight:600;margin-top:14px}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.badge.out i{background:var(--red)}
+.badge.ch i{background:var(--gold)}
+.pfg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);padding-top:28px}
+.blk+.blk{margin-top:30px}
+.blk h4{margin:0 0 12px;font-size:15px;font-weight:600;color:var(--mute)}
+.nm2{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.nm2 .vs2{font-family:Fraunces,serif;font-size:clamp(26px,2.6vw,34px);line-height:1.1;margin:0 0 8px}
+.nm2 .vs2 .pn{font-size:inherit;padding:0;color:var(--ink)}
+.nm2 p{margin:0 0 14px;color:var(--soft)}
+.path{list-style:none;margin:0;padding:0}
+.path li{display:grid;grid-template-columns:8.5em 6.2em minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.path b{font-weight:600}
+.path span{color:var(--mute);white-space:nowrap}
+.path span:last-child{white-space:normal;color:var(--soft)}
+@media(max-width:1100px){.pfg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:899px){#v-spieler{grid-template-columns:minmax(0,1fr)}.sps{border-right:0;display:block}.sps .shd{padding:20px 16px 12px}.cc{padding:0 16px 10px}.plist{max-height:44vh;padding:0 8px 12px;border-bottom:1px solid var(--line)}.spm{padding:24px 16px 32px;overflow:visible}.pft{gap:16px}.pft .big{font-size:96px}}
+@media(max-width:520px){.path li{grid-template-columns:minmax(0,1fr) auto}.path span:last-child{grid-column:1/-1}}
+</style>
+<section class="view" id="v-spieler" aria-label="Spieler">
+  <div class="sps">
+    <div class="shd"><h2>Spieler</h2>
+      <div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Name oder Land" aria-label="Spieler oder Land suchen"></div></div>
+    <div class="cc" id="cc" aria-label="Nach Land filtern"></div>
+    <div class="plist" id="plist" role="listbox" aria-label="Spieler"></div>
+  </div>
+  <article class="spm" id="prof" aria-live="polite"></article>
+</section>
+
+<style>
+#v-tv{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto}
+.tvc{border-right:1px solid var(--line);padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;gap:18px;overflow:auto}
+.tvc:last-of-type{border-right:0}
+.tvc h3{font-size:clamp(52px,6.4vw,104px);letter-spacing:-.04em}
+.tvc .k{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--mute)}
+.tvc .k i{width:9px;height:9px;border-radius:50%;background:var(--green)}
+.tvc .k i.pay{background:var(--gold)}
+.tvc .cnt{font-size:72px;line-height:.9;margin-top:auto}
+.tvc .cnt small{display:block;font:500 15px "Inter Tight",sans-serif;color:var(--mute);margin-top:6px}
+.tvc p{margin:0;color:var(--soft);max-width:36ch}
+.tvc a{font-weight:600;text-underline-offset:4px}
+.tvf{grid-column:1/-1;border-top:1px solid var(--line);padding:16px max(24px,5vw);display:flex;flex-wrap:wrap;gap:6px 24px;color:var(--mute);font-size:14px}
+@media(max-width:899px){#v-tv{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}.tvc{border-right:0;border-bottom:1px solid var(--line);padding:28px 16px}.tvc .cnt{margin-top:8px}.tvf{padding:16px}}
+</style>
+<section class="view" id="v-tv" aria-label="TV">
+  <div class="tvc"><span class="k"><i></i>Kostenlos</span><h3>SPORT1</h3><p>Free-TV und Livestream mit deutschem Kommentar. Es ist die letzte WM bei SPORT1, ab der nächsten zeigt ProSiebenSat.1 das Turnier im Free-TV.</p><a href="https://www.sport1.de/" target="_blank" rel="noopener">sport1.de</a><b class="cnt num">36<small>von 36 Sessions live</small></b></div>
+  <div class="tvc"><span class="k"><i></i>Kostenlos</span><h3>Pluto TV</h3><p>Der Kanal „DAZN Darts“ zeigt zum ersten Mal jede WM-Session live, ohne Anmeldung.</p><a href="https://pluto.tv/" target="_blank" rel="noopener">pluto.tv</a><b class="cnt num">36<small>von 36 Sessions live</small></b></div>
+  <div class="tvc"><span class="k"><i class="pay"></i>Im Abo</span><h3>DAZN</h3><p>Streaming-Partner der PDC in Deutschland, alle Sessions live und danach auf Abruf.</p><a href="https://www.dazn.com/de-DE/" target="_blank" rel="noopener">dazn.com</a><b class="cnt num">36<small>von 36 Sessions live und auf Abruf</small></b></div>
+  <div class="tvf"><span>Inoffizielle Fan-Seite, nicht mit der PDC oder den Sendern verbunden.</span><span id="stand2">Datenstand: 11.12.2026</span><span>Daten: darts1.de, Wikipedia, Sporting Life</span></div>
+</section>
+</main>
+
+<nav class="tabbar" aria-label="Ansichten">
+  <a href="#start" data-v="start"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Start</a>
+  <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Spielplan</a>
+  <a href="#baum" data-v="baum"><svg viewBox="0 0 24 24"><path d="M3 5h5v5H3M3 14h5v5H3M8 7.5h4v9H8M12 12h5M17 9h4v6h-4z"/></svg>Baum</a>
+  <a href="#spieler" data-v="spieler"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Spieler</a>
+  <a href="#tv" data-v="tv"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg>TV</a>
+</nav>
+
+<script src="flags-a.js"></script>
+<script src="flags-b.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
