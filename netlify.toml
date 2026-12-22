@@ -1,0 +1,5 @@
+# Netlify veröffentlicht nur neu, wenn sich die Seite selbst ändert.
+# Neue Ergebnisse (data.json) lädt die Seite direkt von GitHub, dafür ist keine Veröffentlichung nötig.
+[build]
+  publish = "."
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- index.html app.js data.js flags.js netlify.toml"

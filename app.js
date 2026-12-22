@@ -226,11 +226,19 @@ let saved=null;try{saved=localStorage.getItem('dwm27-p')}catch(e){}
 SEL=BYN[saved]||BYN['Martin Schindler'];
 renderAll();
 const tick=setInterval(()=>{renderNext();renderTL()},30000);
-fetch('data.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;
+/* Ergebnisse direkt von GitHub laden (kostet bei Netlify keine Veröffentlichung), sonst die mitgelieferte Datei */
+const RAW='https://raw.githubusercontent.com/UhLukass/darts-website/main/data.json';
+let lastStand='';
+function applyData(d){if(!d||d.stand===lastStand)return;lastStand=d.stand||'';
   Object.assign(RES,d.res||{});
   for(const[k,refs]of Object.entries(d.sessions||{})){const s=SES.find(x=>x.d+' '+x.t===k);if(s&&Array.isArray(refs)&&refs.length){s.refs=refs;s.cnt=refs.length}}
   if(d.stand){$('stand').textContent='Datenstand: '+d.stand;$('stand2').textContent='Datenstand: '+d.stand}
-  renderAll()}).catch(()=>{});
+  renderAll()}
+const getJSON=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status));
+function loadData(){getJSON(RAW+'?t='+Math.floor(Date.now()/60000)).catch(()=>getJSON('data.json')).then(applyData).catch(()=>{})}
+loadData();
+const poll=setInterval(()=>{if(!document.hidden)loadData()},120000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadData()});
 
 /* ===== Dartscheibe aus Punkten (Start) ===== */
 const cv=$('board'),ctx=cv.getContext('2d'),fig=$('sfig');
