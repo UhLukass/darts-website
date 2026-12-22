@@ -5,7 +5,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=id=>document.getElementById(id);
 const key=(r,i)=>r+'-'+i;
 const P=[],BYN={},R1P=[],CC={};for(const k in NAT)for(const n of NAT[k].split('|'))CC[n]=k;
-DRAW.forEach((m,i)=>{R1P[i]=m.map((s,k)=>{const mm=s.match(/^(\d+) (.+)$/);const name=mm?mm[2]:s;const o={id:P.length,name,seed:mm?+mm[1]:0,r1:i,slot:k,q:(i>>4)+1,de:DE.has(name),cc:CC[name]};P.push(o);BYN[name]=o;return o})});
+DRAW.forEach((m,i)=>{R1P[i]=m.map((s,k)=>{const mm=s.match(/^(\d+) (.+)$/);const name=mm?mm[2]:s;const o={id:P.length,name,seed:mm?+mm[1]:0,r1:i,slot:k,q:(i>>4)+1,de:DE.has(name),cc:CC[name],oom:OOM[name]||0};P.push(o);BYN[name]=o;return o})});
 const fl=p=>`<i class="fl f-${p.cc}" role="img" aria-label="${CN[p.cc]}" title="${CN[p.cc]}"></i>`;
 const SES=[];
 R1S.forEach(([d,t,l])=>SES.push({d,t,r:1,refs:l.map(n=>[1,BYN[n].r1])}));
@@ -31,7 +31,8 @@ const TODAY=bDay(new Date()),TOMORROW=bDay(new Date(Date.now()+864e5));
 const rel=d=>{const{wd,dd,mm}=dp(d);return d===TODAY?'Heute':d===TOMORROW?'Morgen':WD[wd]+', '+dd+'. '+MO[mm-1]};
 function whenOf(r,i){const m=MS[key(r,i)];return m?rel(m.s.d)+', '+m.s.t+' Uhr · Spiel '+(m.k+1)+' der Session':RD[r]+' · Ansetzung folgt'}
 const tvChips=(c='')=>`<span class="tv ${c}">${TV.map(t=>`<a href="${t.u}" target="_blank" rel="noopener" title="${t.t}"><i class="${t.p?'pay':''}"></i>${t.n}</a>`).join('')}</span>`;
-function pBtn(p,w){return `<button class="pn${w===p?' w':''}${w&&w!==p?' l':''}" data-p="${p.id}">${p.seed?`<i class="sd">${p.seed}</i>`:''}${fl(p)}${esc(p.name)}</button>`}
+const oomT=p=>p.oom?'Platz '+p.oom+' der Order of Merit':'nicht in der Order of Merit';
+function pBtn(p,w){return `<button class="pn${w===p?' w':''}${w&&w!==p?' l':''}" data-p="${p.id}" title="${oomT(p)}">${p.oom?`<i class="sd">${p.oom}</i>`:''}${fl(p)}${esc(p.name)}</button>`}
 function row(r,i,ord){const x=res(r,i),w=win(r,i);const nm=k=>{const p=sp(r,i,k);return p?pBtn(p,w):`<span class="ph">${esc(phLabel(r,i,k))}</span>`};
   return `<div class="mr"><span class="ord">${ord||''}</span><span class="pa">${nm(0)}</span>${x?`<span class="sc num">${x[0]}<em>:</em>${x[1]}</span>`:'<span class="sc vs">vs</span>'}<span class="pb">${nm(1)}</span>${tvChips()}</div>`}
 const played=()=>{let n=0;for(let r=1;r<=7;r++)for(let i=0;i<NM[r];i++)if(win(r,i))n++;return n};
@@ -158,7 +159,7 @@ svg.addEventListener('pointerleave',()=>{if(!ptrs.size){hlPath(PIN);info(PIN?{p:
 function hover(e){const n=e.target.closest?.('.nm'),d=e.target.closest?.('.nd');if(n){const p=P[+n.dataset.p];hlPath(p);info({p})}else if(d)info({k:d.dataset.k})}
 function info(o){let h;
   if(o.p){const p=o.p,j=journey(p),last=j[j.length-1],out=last.w&&last.w!==p,champ=last.r===7&&last.w===p;
-    h=`<p class="hint">${p.seed?'Gesetzt auf Platz '+p.seed:'Ungesetzt'} · Viertel ${p.q}</p><h3>${fl(p)}${esc(p.name)}</h3><p>${champ?'Weltmeister':out?'Ausgeschieden, '+RN[last.r]:'Noch im Turnier'}</p>`;
+    h=`<p class="hint">${p.oom?'Order of Merit: Platz '+p.oom:'Nicht in der Order of Merit'} · ${p.seed?'gesetzt':'ungesetzt'} · Viertel ${p.q}</p><h3>${fl(p)}${esc(p.name)}</h3><p>${champ?'Weltmeister':out?'Ausgeschieden, '+RN[last.r]:'Noch im Turnier'}</p>`;
     if(!out&&!champ)h+=`<p class="hint">Nächstes Spiel, ${esc(whenOf(last.r,last.i))}</p>${row(last.r,last.i,'')}`;
     else h+=row(last.r,last.i,'');
     h+=`<button class="go" data-open="${p.id}">Profil öffnen</button>`}
@@ -172,7 +173,7 @@ const normB=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let bh=[],ba=-1;
 function bsug(){const v=normB($('bq').value.trim());const ul=$('bsug');if(!v){ul.hidden=true;return}
   bh=P.filter(p=>normB(p.name).includes(v)||normB(CN[p.cc]).startsWith(v)).sort((a,b)=>(a.seed||99)-(b.seed||99)).slice(0,8);ba=bh.length?0:-1;
-  ul.innerHTML=bh.length?bh.map((p,i)=>`<li role="option" aria-selected="${i===ba}" data-i="${i}"><span>${fl(p)}${esc(p.name)}</span><small>${p.seed?'Platz '+p.seed:CN[p.cc]}</small></li>`).join(''):'<li aria-disabled="true">Kein Spieler gefunden</li>';ul.hidden=false}
+  ul.innerHTML=bh.length?bh.map((p,i)=>`<li role="option" aria-selected="${i===ba}" data-i="${i}"><span>${fl(p)}${esc(p.name)}</span><small>${p.oom?'OoM '+p.oom:CN[p.cc]}</small></li>`).join(''):'<li aria-disabled="true">Kein Spieler gefunden</li>';ul.hidden=false}
 function bpick(i){const p=bh[i];if(!p)return;$('bq').value=p.name;$('bsug').hidden=true;focusPlayer(p);$('bq').blur()}
 $('bq').addEventListener('input',bsug);
 $('bq').addEventListener('keydown',e=>{if($('bsug').hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!bh.length)return;ba=(ba+(e.key==='ArrowDown'?1:-1)+bh.length)%bh.length;$('bsug').querySelectorAll('li').forEach((l,i)=>l.setAttribute('aria-selected',i===ba))}else if(e.key==='Enter'){e.preventDefault();bpick(ba)}else if(e.key==='Escape')$('bsug').hidden=true});
@@ -198,21 +199,21 @@ const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function renderCC(){const cnt={};P.forEach(p=>cnt[p.cc]=(cnt[p.cc]||0)+1);const ks=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||CN[a].localeCompare(CN[b]));
   $('cc').innerHTML=`<button data-c="" aria-pressed="${!CF}">Alle 128</button>`+ks.map(k=>`<button data-c="${k}" aria-pressed="${CF===k}" title="${CN[k]}"><i class="fl f-${k}"></i>${cnt[k]}</button>`).join('')}
 function renderList(){const v=norm($('q').value.trim());
-  const l=P.filter(p=>(!CF||p.cc===CF)&&(!v||norm(p.name).includes(v)||norm(CN[p.cc]).startsWith(v))).sort((a,b)=>(a.seed||99)-(b.seed||99)||sur(a.name).localeCompare(sur(b.name)));
+  const l=P.filter(p=>(!CF||p.cc===CF)&&(!v||norm(p.name).includes(v)||norm(CN[p.cc]).startsWith(v))).sort((a,b)=>(a.oom||999)-(b.oom||999)||sur(a.name).localeCompare(sur(b.name)));
   $('plist').innerHTML=l.length?l.map(p=>{const j=journey(p),last=j[j.length-1],out=last.w&&last.w!==p,ch=last.r===7&&last.w===p;
-    return `<button class="pl${SEL===p?' on':''}${out?' out':''}" role="option" aria-selected="${SEL===p}" data-sel="${p.id}"><i class="sd">${p.seed||''}</i><span>${fl(p)}${esc(p.name)}</span><i class="st8${out?' out':ch?' ch':''}" title="${out?'ausgeschieden':ch?'Weltmeister':'im Turnier'}"></i></button>`}).join(''):'<p class="empty" style="padding:0 12px">Kein Spieler gefunden.</p>'}
+    return `<button class="pl${SEL===p?' on':''}${out?' out':''}" role="option" aria-selected="${SEL===p}" data-sel="${p.id}" title="${oomT(p)}"><i class="sd">${p.oom||''}</i><span>${fl(p)}${esc(p.name)}</span><i class="st8${out?' out':ch?' ch':''}" title="${out?'ausgeschieden':ch?'Weltmeister':'im Turnier'}"></i></button>`}).join(''):'<p class="empty" style="padding:0 12px">Kein Spieler gefunden.</p>'}
 $('q').addEventListener('input',renderList);
 $('cc').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;CF=b.dataset.c;renderCC();renderList()});
 $('plist').addEventListener('click',e=>{const b=e.target.closest('[data-sel]');if(b){select(P[+b.dataset.sel]);if(matchMedia('(max-width:899px)').matches)$('prof').scrollIntoView({behavior:'smooth'})}});
 function renderProfile(p){const j=journey(p),last=j[j.length-1],out=last.w&&last.w!==p,champ=last.r===7&&last.w===p;
   const badge=champ?'<span class="badge ch"><i></i>Weltmeister</span>':out?`<span class="badge out"><i></i>Ausgeschieden, ${RN[last.r]}</span>`:'<span class="badge"><i></i>Noch im Turnier</span>';
-  let h=`<div class="pft"><span class="big num" aria-hidden="true">${p.seed||'–'}</span><div><p>${fl(p)}${CN[p.cc]} · ${p.seed?'gesetzt auf Platz '+p.seed:'ungesetzt'} · Viertel ${p.q}</p><h2>${esc(p.name)}</h2>${badge}</div></div><div class="pfg"><div>`;
+  let h=`<div class="pft"><div><span class="big num" aria-hidden="true">${p.oom||'–'}</span><small class="oml">Order of Merit</small></div><div><p>${fl(p)}${CN[p.cc]} · ${p.oom?'Platz '+p.oom+' der Order of Merit':'nicht in der Order of Merit'} · ${p.seed?'gesetzt':'ungesetzt'} · Viertel ${p.q}</p><h2>${esc(p.name)}</h2>${badge}</div></div><div class="pfg"><div>`;
   if(!out&&!champ){const{r,i,k}=last;const o=sp(r,i,1-k);
     h+=`<div class="blk"><h4>Nächstes Spiel, ${RN[r]}, Best of ${BO[r]} Sätze</h4><div class="nm2"><p class="vs2">gegen ${o?pBtn(o,null):'<span>Sieger aus '+esc(phLabel(r,i,1-k))+'</span>'}</p><p>${esc(whenOf(r,i))}</p>${tvChips()}</div></div>`}
   const done=j.filter(e=>e.w);
   h+=`<div class="blk"><h4>Ergebnisse bei dieser WM</h4>${done.length?done.map(e=>`<p class="hint" style="margin:10px 0 0;color:var(--mute);font-size:14px">${RN[e.r]}</p>`+row(e.r,e.i,'')).join(''):`<p class="empty">Noch kein Spiel. Auftakt: ${esc(whenOf(1,p.r1))}.</p>`}</div></div><div>`;
   if(!out&&!champ&&last.r<7){let li='';for(let rr=last.r+1;rr<=7;rr++){const sib=(p.r1>>(rr-2))^1;const c=cands(rr-1,sib);let t;
-      if(c.length<=4)t=c.map(x=>(x.seed?'('+x.seed+') ':'')+x.name).join(', ');else{const s=[...c].sort((a,b)=>(a.seed||99)-(b.seed||99))[0];t=(s.seed?'('+s.seed+') ':'')+s.name+' oder einer von '+(c.length-1)+' weiteren'}
+      if(c.length<=4)t=c.map(x=>(x.oom?'('+x.oom+') ':'')+x.name).join(', ');else{const s=[...c].sort((a,b)=>(a.oom||999)-(b.oom||999))[0];t=(s.oom?'('+s.oom+') ':'')+s.name+' oder einer von '+(c.length-1)+' weiteren'}
       li+=`<li><b>${RN[rr]}</b><span>${RD[rr]}</span><span>${esc(t)}</span></li>`}
     h+=`<div class="blk"><h4>Möglicher Weg ins Finale</h4><ol class="path">${li}</ol></div>`}
   h+=`<button class="go" id="toTree">Im Turnierbaum zeigen</button></div></div>`;
