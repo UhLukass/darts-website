@@ -15,7 +15,7 @@ from apply import NAMES  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 SCORE = re.compile(r"^(\d{1,2})\s*[–\-:]\s*(\d{1,2})$")
 CODES = {"W", "RU", "SF", "QF", "WD", "DNP", "—", "–", "-", "", "X"}
-TESTV = 2  # erhöhen, um den Probelauf mit den Seiten von 2026 noch einmal auszulösen
+TESTV = 3  # erhöhen, um den Probelauf mit den Seiten von 2026 noch einmal auszulösen
 
 
 def page(title):
@@ -120,8 +120,16 @@ def tournament(title, known):
     txt = lead_text(html)
     pat = re.compile(r"(?:defeat\w*|beat\w*|overc\w*|against|over)\s+(?:\w+\s+){0,3}?"
                      r"([A-ZÀ-Ý][\w'’.-]+(?:\s+(?:van|de|der|den|von|[A-ZÀ-Ý][\w'’.-]+)){0,3})\s+(\d{1,2})[–-](\d{1,2})")
+    year = title[:4]
+    prev = str(int(year) - 1) if year.isdigit() else "----"
     for sent in re.split(r"(?<=[.!?])\s+", txt):
-        if sur not in sent or "final" not in sent.lower():
+        low = sent.lower()
+        rest = low.replace("semi-final", "").replace("quarter-final", "")
+        if "final" not in rest and "title" not in rest:
+            continue
+        if sur not in sent and not re.search(r"\b(he|his|she|her)\b", low):
+            continue
+        if "defending" in low or prev in sent:  # Vorjahresfinale überspringen
             continue
         m = pat.search(sent)
         if m and sur not in m.group(1):
@@ -192,7 +200,7 @@ def probelauf():
     except Exception as e:
         t["protour"] = f"Fehler: {e}"
     for key, title in (("uko", "2026 UK Open"), ("wmp", "2026 World Matchplay"), ("gs", "2026 Grand Slam of Darts"),
-                       ("mast", "2026 World Masters (darts)"), ("bah", "2026 Bahrain Darts Masters")):
+                       ("mast", "2026 PDC World Masters"), ("wgp", "2026 World Grand Prix (darts)"), ("ec", "2026 European Championship (darts)"), ("bah", "2026 Bahrain Darts Masters")):
         try:
             t[key] = tournament(title, known)
             if not t[key]:
@@ -204,10 +212,7 @@ def probelauf():
         pl, fin = premier_league(2026)
         t["pl"] = {"tab": (pl or {}).get("tab", [])[:3], "plaetze": len((pl or {}).get("tab", [])),
                    "abende": sorted((pl or {}).get("n", {}), key=int), "n1": (pl or {}).get("n", {}).get("1"), "final": fin}
-        h = page("2026 Premier League Darts")
-        grid = [t["rows"][:2] for t in tables(h) if any(c.strip() == "W" for r in t["rows"] for c in r)]
-        t["pl"]["grid"] = [[c[:12] for c in r] for g in grid[:2] for r in g]
-        t["pl"]["dbg"] = debug_rows(h, "champion")
+
     except Exception as e:
         t["pl"] = f"Fehler: {e}"
     return t
@@ -244,12 +249,15 @@ def update(now, force=False):
                 print("Pro Tour nicht lesbar:", e)
         for e in todo:
             if e.get("w") and e["k"] in ("major", "ws"):
-                try:
-                    r = tournament(e["w"], known)
+                for title in dict.fromkeys((e["w"], f"{cal['jahr']} {e['n']}", f"{cal['jahr']} PDC {e['n']}")):
+                    try:
+                        r = tournament(title, known)
+                    except Exception as x:
+                        print(title, "nicht lesbar:", x)
+                        continue
                     if r:
                         ev[e["id"]] = r
-                except Exception as x:
-                    print(e["w"], "nicht lesbar:", x)
+                        break
         pl_live = [e for e in cal["events"] if e["k"] == "pl" and D(e["v"]) <= today <= D(e["v"]) + dt.timedelta(days=4)]
         if pl_live or any(e["id"] == "plf" for e in todo):
             try:
