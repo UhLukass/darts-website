@@ -157,7 +157,7 @@ main{padding-top:calc(var(--bar) + env(safe-area-inset-top))}
 </style>
 <section class="view" id="v-plan" aria-label="Spielplan">
   <div class="side">
-    <div class="shd"><h2>Spielplan</h2><p id="stand">Datenstand: 11.12.2026</p>
+    <div class="shd"><h2>Spielplan</h2><p id="stand">Datenstand: 11.12.2026</p><p>Zahl vor dem Namen: Platz in der Order of Merit</p>
       <div class="tgls"><button class="tg" id="tDe" aria-pressed="false">Nur Deutsche <i>AUS</i></button><button class="tg" id="tRes" aria-pressed="true">Ergebnisse <i>AN</i></button></div></div>
     <div class="dlist" id="dlist" role="tablist" aria-label="Spieltage"></div>
   </div>
@@ -253,7 +253,7 @@ main{padding-top:calc(var(--bar) + env(safe-area-inset-top))}
 
 <style>
 #v-spieler{grid-template-columns:360px minmax(0,1fr)}
-.sps{border-right:1px solid var(--line);display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0}
+.sps{border-right:1px solid var(--line);display:grid;grid-template-rows:auto auto auto minmax(0,1fr);min-height:0}
 .sps .shd{padding-bottom:12px}
 .srch{position:relative;margin-top:16px}
 .srch svg{position:absolute;left:15px;top:15px;width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:2}
@@ -264,7 +264,7 @@ main{padding-top:calc(var(--bar) + env(safe-area-inset-top))}
 .cc button .fl{margin-right:6px}
 .cc button[aria-pressed=true]{border-color:var(--ink);background:var(--bg3)}
 .plist{overflow-y:auto;padding:0 12px 24px}
-.pl{display:grid;grid-template-columns:2em minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;padding:9px 12px;border:0;border-radius:10px;background:none;text-align:left;font-size:15px;color:var(--soft)}
+.pl{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;padding:9px 12px;border:0;border-radius:10px;background:none;text-align:left;font-size:15px;color:var(--soft)}
 .pl:hover{background:var(--bg3)}
 .pl.on{background:var(--ink);color:var(--bg)}
 .pl .sd{text-align:right;margin:0}
@@ -275,13 +275,18 @@ main{padding-top:calc(var(--bar) + env(safe-area-inset-top))}
 .pl.out{color:var(--dim)}
 .spm{overflow-y:auto;padding:36px clamp(20px,4vw,72px) 56px}
 .pft{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:28px;padding-bottom:26px;border-bottom:1px solid var(--line)}
-.pft .big{font-size:clamp(120px,14vw,200px);line-height:.78;color:var(--red)}
+.pft .big{display:block;font-size:clamp(120px,14vw,200px);line-height:.78;color:var(--red)}
+.oml{display:block;margin-top:10px;color:var(--mute);font-size:13px;white-space:nowrap}
+.omn{color:var(--mute);font-size:13px;margin:10px 0 0}
 .pft h2{font-size:clamp(44px,5.4vw,80px)}
 .pft p{margin:0 0 12px;color:var(--mute)}
 .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:var(--bg3);font-size:14px;font-weight:600;margin-top:14px}
 .badge i{width:8px;height:8px;border-radius:50%;background:var(--green)}
 .badge.out i{background:var(--red)}
 .badge.ch i{background:var(--gold)}
+.spm .mr{grid-template-columns:minmax(0,1fr) 3.6em minmax(0,1fr);gap:4px 12px}
+.spm .mr .ord{display:none}
+.spm .mr .tv{grid-column:1/-1;justify-content:center;margin-bottom:6px}
 .pfg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);padding-top:28px}
 .blk+.blk{margin-top:30px}
 .blk h4{margin:0 0 12px;font-size:15px;font-weight:600;color:var(--mute)}
@@ -303,6 +308,7 @@ main{padding-top:calc(var(--bar) + env(safe-area-inset-top))}
     <div class="shd"><h2>Spieler</h2>
       <div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Name oder Land" aria-label="Spieler oder Land suchen"></div></div>
     <div class="cc" id="cc" aria-label="Nach Land filtern"></div>
+    <p class="omn" style="padding:0 24px 8px;margin:0">Zahl vor dem Namen: Platz in der Order of Merit, Stand 30.11.2026</p>
     <div class="plist" id="plist" role="listbox" aria-label="Spieler"></div>
   </div>
   <article class="spm" id="prof" aria-live="polite"></article>
