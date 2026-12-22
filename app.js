@@ -38,13 +38,14 @@ function row(r,i,ord){const x=res(r,i),w=win(r,i);const nm=k=>{const p=sp(r,i,k)
 const played=()=>{let n=0;for(let r=1;r<=7;r++)for(let i=0;i<NM[r];i++)if(win(r,i))n++;return n};
 
 /* ===== Ansichten ===== */
-const VIEWS=['start','plan','baum','spieler','tv'];let CURV='';
-function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='start';
+const VIEWS=['start','plan','baum','spieler','tv','saison'];let CURV='';
+function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v=Date.now()>Date.UTC(2027,0,4,4)?'saison':'start';
   document.querySelectorAll('[data-v]').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(v===CURV)return;CURV=v;
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   if(matchMedia('(max-width:899px)').matches)window.scrollTo(0,0);
   if(v==='start')kick();
+  if(v==='saison')window.SAISON?.show();
   if(v==='plan')$('dlist').querySelector('.on')?.scrollIntoView({block:'nearest',inline:'center'})}
 const goView=v=>{if(location.hash!=='#'+v)location.hash=v;else route()};
 addEventListener('hashchange',route);
