@@ -1,13 +1,9 @@
 name: Ergebnisse aktualisieren
 
 on:
+  workflow_dispatch: # einmal "Run workflow" drücken, danach läuft es von selbst weiter
   schedule:
-    # 15, 17, 19, 21, 23, 1 und 3 Uhr deutscher Zeit (GitHub rechnet in UTC, im Winter 1 Stunde früher)
-    - cron: "3,18,33,48 12-17 * * *"
-    - cron: "3,18,33,48 19-23 * * *"
-    - cron: "3,18,33,48 0 * * *"
-    - cron: "7 2 * * *"
-  workflow_dispatch: # erlaubt einen Lauf von Hand über "Run workflow"
+    - cron: "7 11 * * *" # Reserve: startet die Schleife neu, falls sie mal abreißt
 
 permissions:
   contents: write
@@ -18,27 +14,37 @@ concurrency: update
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Ergebnisse holen
-        id: upd
+      - name: Alle 5 Minuten Ergebnisse holen
         env:
-          FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
-        run: python3 tools/update.py
-
-      - name: Änderungen speichern
-        if: steps.upd.outputs.changed == 'true'
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "darts-wm-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json
-          git commit -m "Ergebnisse $(TZ=Europe/Berlin date '+%d.%m. %H:%M')"
-          git push
-
-      - name: Nach dem Finale abschalten
-        if: steps.upd.outputs.finished == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow disable update.yml --repo "${{ github.repository }}"
+          ende=$(( $(date +%s) + 330*60 ))
+          erster=1
+          while [ "$(date +%s)" -lt "$ende" ]; do
+            git pull -q --rebase origin main || true
+            out=$(mktemp)
+            F=""
+            if [ "$erster" = 1 ] && [ "${{ github.event_name }}" = "workflow_dispatch" ]; then F=1; fi
+            FORCE="$F" GITHUB_OUTPUT="$out" python3 tools/update.py || true
+            erster=0
+            if grep -q '^changed=true' "$out"; then
+              git add data.json
+              git commit -qm "Ergebnisse $(TZ=Europe/Berlin date '+%d.%m. %H:%M')"
+              git push -q origin HEAD:main || { git pull -q --rebase origin main && git push -q origin HEAD:main; } || true
+            fi
+            if grep -q '^finished=true' "$out"; then
+              gh workflow disable update.yml --repo "$GITHUB_REPOSITORY"
+              exit 0
+            fi
+            sleep 300
+          done
+          # nach knapp 6 Stunden: Nachfolger starten, damit es ohne Pause weitergeht
+          gh workflow run update.yml --repo "$GITHUB_REPOSITORY" --ref main
