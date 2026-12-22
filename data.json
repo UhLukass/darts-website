@@ -651,7 +651,7 @@
   },
   "saison": {
     "test": {
-      "v": 1,
+      "v": 2,
       "protour": [
         34,
         15,
@@ -673,11 +673,29 @@
           "e": "8:5"
         }
       ],
-      "uko": null,
-      "wmp": null,
-      "gs": null,
-      "mast": null,
-      "bah": null,
+      "uko": {
+        "s": "Luke Littler",
+        "z": "James Wade",
+        "e": "11:2"
+      },
+      "wmp": {
+        "s": "Luke Littler",
+        "z": "James Wade",
+        "e": "18:13"
+      },
+      "gs": {
+        "s": "Gerwyn Price",
+        "z": "Gian van Veen",
+        "e": "16:11"
+      },
+      "mast": {
+        "dbg": "Seite fehlt"
+      },
+      "bah": {
+        "s": "Michael van Gerwen",
+        "z": "Gerwyn Price",
+        "e": "8:4"
+      },
       "pl": {
         "tab": [
           [
@@ -697,15 +715,102 @@
           ]
         ],
         "plaetze": 8,
-        "abende": 14,
+        "abende": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14"
+        ],
         "n1": [
           "Michael van Gerwen",
           "Gian van Veen"
         ],
-        "final": {}
+        "final": {
+          "s": "Luke Littler",
+          "z": "Luke Humphries",
+          "e": "11:10"
+        },
+        "grid": [
+          [
+            "Pos",
+            "Name",
+            "Nights",
+            "Matches",
+            "Legs",
+            "Scoring"
+          ],
+          [
+            "Pts",
+            "W",
+            "RU",
+            "SF",
+            "QF",
+            "Pld",
+            "W",
+            "L",
+            "LF",
+            "LA",
+            "LD",
+            "LWAT",
+            "100+",
+            "140+",
+            "180",
+            "A",
+            "HC",
+            "CR",
+            "C%"
+          ],
+          [
+            "Player",
+            "Nights"
+          ],
+          [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "",
+            "Play-offs"
+          ]
+        ],
+        "dbg": [
+          [
+            "Champion(s)"
+          ],
+          [
+            "European Tour",
+            "Poland Darts Open European Darts Trophy Belgian Darts Open German Darts Grand Prix European Darts Grand Prix Austrian Darts Open International Darts Open Baltic Sea Darts Open Slovak Darts Open European Darts Open Hungarian Darts Trophy Czech Darts Open Flanders Darts Trophy Swiss Darts Trophy Dutch Darts Championship"
+          ],
+          [
+            "Players Championships",
+            "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34"
+          ]
+        ]
       }
     },
     "ev": {},
-    "stand": "23.12.2026, 00:04 Uhr"
+    "stand": "23.12.2026, 00:09 Uhr"
   }
 }
