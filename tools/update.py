@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Holt Ergebnisse und Spielreihenfolge von darts1.de und Wikipedia und trägt sie in data.json ein.
+"""Holt WM-Ergebnisse und Spielreihenfolge von darts1.de und Wikipedia und trägt sie in data.json ein.
 
 Reihenfolge: erst Wikipedia (Ersatzquelle), dann darts1.de (Hauptquelle, gewinnt bei Abweichungen).
 Fällt eine Quelle aus, läuft die andere trotzdem.
@@ -222,13 +222,22 @@ def from_wikipedia():
 
 def main():
     now = dt.datetime.now(ZoneInfo("Europe/Berlin"))
-    if now >= END:
-        print("Turnier beendet, Aktualisierung wird abgeschaltet.")
-        out("finished", "true")
-        return
+    force = bool(os.environ.get("FORCE"))
+    saison = False
+    try:  # übrige Turniere des Jahres, läuft unabhängig von der WM
+        import season
+        saison = season.update(now, force)
+    except Exception as e:
+        print("Saison nicht aktualisiert:", e)
+
     today, yday = now.date().isoformat(), (now.date() - dt.timedelta(days=1)).isoformat()
-    if not (today in PLAY and now.hour >= 12) and not (now.hour < 6 and yday in PLAY) and not os.environ.get("FORCE"):
-        print("Kein Spieltag, nichts zu tun.")
+    if now >= END:
+        print("WM beendet.")
+        out("changed", "true" if saison else "false")
+        return
+    if not (today in PLAY and now.hour >= 12) and not (now.hour < 6 and yday in PLAY) and not force:
+        print("Kein WM-Spieltag.")
+        out("changed", "true" if saison else "false")
         return
 
     stand = now.strftime("%d.%m.%Y, %H:%M Uhr")
@@ -246,13 +255,9 @@ def main():
         for w in warn[:15]:
             print(f"Hinweis ({name}):", w)
     if not ok:
-        sys.exit("Keine Quelle erreichbar.")
+        print("Keine WM-Quelle erreichbar.")
     print(f"Neu eingetragen: {n} Ergebnisse, {m} Sessions.")
-    out("changed", "true" if n or m else "false")
-    data = json.load(open(os.path.join(os.path.dirname(__file__), "..", "data.json"), encoding="utf-8"))
-    if data.get("res", {}).get("7-0"):
-        print("Finale eingetragen, Aktualisierung wird abgeschaltet.")
-        out("finished", "true")
+    out("changed", "true" if n or m or saison else "false")
 
 
 if __name__ == "__main__":
