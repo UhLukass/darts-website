@@ -1,6 +1,6 @@
 {
   "_hinweis": "Wird von tools/apply.py gepflegt. res: 'Runde-Index': [Sätze oben, Sätze unten]. sessions: 'JJJJ-MM-TT HH:MM': Liste der Spiele [Runde, Index] in Spielreihenfolge.",
-  "stand": "28.12.2026, 21:18 Uhr",
+  "stand": "28.12.2026, 22:19 Uhr",
   "res": {
     "1-0": [
       3,
@@ -401,6 +401,10 @@
     "3-3": [
       0,
       4
+    ],
+    "3-4": [
+      4,
+      0
     ],
     "3-5": [
       2,
